@@ -1,0 +1,30 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: my-app
+spec:
+  replicas: 2
+  selector: 
+    matchLabels:
+      app: nginx
+  template:
+    metadata:
+      labels:
+         app: nginx
+    spec:
+      volumes:
+      - name: shared-logs
+        emptyDir: {}
+      containers:
+      - name: application
+        image: nginx:latest
+        volumeMounts:
+        - name: shared-logs
+          mountPath: /var/log/nginx
+
+      - name: log-collector
+        image: busybox
+        command: ["sh", "-c", "tail -f /var/log/nginx/access.log"]
+        volumeMounts:
+        - name: shared-logs
+          mountPath: /var/log/nginx
